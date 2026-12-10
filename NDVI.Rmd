@@ -1,0 +1,55 @@
+
+
+
+```{r}
+
+library(readxl)
+library(tidyverse)
+
+data <- read_xlsx("1km年NDVI数据县级汇总2010-2019年.xlsx", sheet = 2)
+
+#data <- data[,-2]
+
+didian <- read_xlsx("地点_总.xlsx") |> 
+  select('FID','NAME')
+
+
+data2 <- inner_join(data,didian,by = 'NAME')
+
+
+NDVI <- pivot_longer(data2,
+                     cols = -c('NAME','FID'),       # 除year外均转换
+                     names_to = "year",
+                     values_to = "NDVI")
+
+NDVI <- NDVI |> 
+  select('FID','NAME','year','NDVI') |> 
+  rename(station = NAME)
+
+save(NDVI,
+     file ="NDVI.RData")
+writexl::write_xlsx(NDVI, "1-NDVI.xlsx")
+
+```
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

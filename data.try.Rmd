@@ -1,0 +1,625 @@
+
+
+```{r}
+library(readxl)
+library(tidyverse)
+library(writexl)
+
+didian <- read_xlsx("地点_总.xlsx")
+
+load(file ='1-cs_long.RData')
+
+NDVI <- read_xlsx("1-NDVI.xlsx") 
+RH <- read_xlsx("1-RH.xlsx") 
+SH <- read_xlsx("1-SH.xlsx") 
+VPD <- read_xlsx("1-VPD.xlsx") 
+ganzao <- read_xlsx("1-AI.xlsx") 
+jiangshui <- read_xlsx("1-PRCP.xlsx") 
+
+
+
+```
+
+
+
+```{r}
+
+didian <- didian |> 
+  select('communityID','NAME','区站号') |> 
+  rename(station = `区站号`)
+```
+
+
+
+```{r 处理m1_m2}
+
+RH <- unique(RH) |> 
+  mutate(m1 = paste0(year, "_", station)) |> 
+  select('m1', 'RH')
+NDVI <- unique(NDVI) |> 
+  mutate(m1 = paste0(year, "_", station))|> 
+  select('m1', 'NDVI')
+SH <- unique(SH) |> 
+  mutate(m1 = paste0(year, "_", station))|> 
+  select('m1', 'SH')
+VPD <- unique(VPD) |> 
+  mutate(m1 = paste0(year, "_", station))|> 
+  select('m1', 'VPD')
+ganzao <- unique(ganzao) |> 
+  mutate(m1 = paste0(year, "_", station)) |> 
+  select('m1', 'AI')
+
+m1 <- full_join(NDVI, ganzao, by = 'm1')
+m1 <- full_join(m1, RH, by = 'm1')
+m1 <- full_join(m1, VPD, by = 'm1')
+m1 <- full_join(m1, SH, by = 'm1')
+
+
+
+jiangshui <- jiangshui |> 
+  mutate(m2 = paste0(year, "_", station)) |> 
+  select('m2', 'PRCP')
+
+cs2.5_2d_long <- cs2.5_2d_long |> 
+  mutate(m2 = paste0(year, "_", station))|> 
+  select('m2', 'csdays') |> 
+  rename(cs2.5_2d = csdays)
+cs2.5_3d_long <- cs2.5_3d_long |> 
+  mutate(m2 = paste0(year, "_", station))|> 
+  select('m2', 'csdays')|> 
+  rename(cs2.5_3d = csdays)
+cs2.5_4d_long <- cs2.5_4d_long |> 
+  mutate(m2 = paste0(year, "_", station))|> 
+  select('m2', 'csdays')|> 
+  rename(cs2.5_4d = csdays)
+
+cs5_2d_long <- cs5_2d_long |> 
+  mutate(m2 = paste0(year, "_", station))|> 
+  select('m2', 'csdays')|> 
+  rename(cs5_2d = csdays)
+cs5_3d_long <- cs5_3d_long |> 
+  mutate(m2 = paste0(year, "_", station))|> 
+  select('m2', 'csdays')|> 
+  rename(cs5_3d = csdays)
+cs5_4d_long <- cs5_4d_long |> 
+  mutate(m2 = paste0(year, "_", station))|> 
+  select('m2', 'csdays')|> 
+  rename(cs5_4d = csdays)
+
+cs7.5_2d_long <- cs7.5_2d_long |> 
+  mutate(m2 = paste0(year, "_", station))|> 
+  select('m2', 'csdays')|> 
+  rename(cs7.5_2d = csdays)
+cs7.5_3d_long <- cs7.5_3d_long |> 
+  mutate(m2 = paste0(year, "_", station))|> 
+  select('m2', 'csdays')|> 
+  rename(cs7.5_3d = csdays)
+cs7.5_4d_long <- cs7.5_4d_long |> 
+  mutate(m2 = paste0(year, "_", station))|> 
+  select('m2', 'csdays')|> 
+  rename(cs7.5_4d = csdays)
+
+cs10_2d_long <- cs10_2d_long |> 
+  mutate(m2 = paste0(year, "_", station))|> 
+  select('m2', 'csdays')|> 
+  rename(cs10_2d = csdays)
+cs10_3d_long <- cs10_3d_long |> 
+  mutate(m2 = paste0(year, "_", station))|> 
+  select('m2', 'csdays')|> 
+  rename(cs10_3d = csdays)
+cs10_4d_long <- cs10_4d_long |> 
+  mutate(m2 = paste0(year, "_", station))|> 
+  select('m2', 'csdays')|> 
+  rename(cs10_4d = csdays)
+
+
+m2 <- left_join(jiangshui,cs2.5_2d_long, by = 'm2')
+
+m2 <- left_join(m2,cs2.5_3d_long, by = 'm2')
+m2 <- left_join(m2,cs2.5_4d_long, by = 'm2')
+m2 <- left_join(m2,cs5_2d_long, by = 'm2')
+m2 <- left_join(m2,cs5_3d_long, by = 'm2')
+m2 <- left_join(m2,cs5_4d_long, by = 'm2')
+m2 <- left_join(m2,cs7.5_2d_long, by = 'm2')
+m2 <- left_join(m2,cs7.5_3d_long, by = 'm2')
+m2 <- left_join(m2,cs7.5_4d_long, by = 'm2')
+m2 <- left_join(m2,cs10_2d_long, by = 'm2')
+m2 <- left_join(m2,cs10_3d_long, by = 'm2')
+m2 <- left_join(m2,cs10_4d_long, by = 'm2')
+
+
+m2 <- na.omit(m2)
+
+
+write_xlsx(m1, "2-m1.xlsx")
+write_xlsx(m2, "2-m2.xlsx")
+
+```
+
+
+```{r 处理disease}
+
+data2011 <- read_xlsx("0-data2011.xlsx")
+
+disease2013 <- read_xlsx("0-disease2013.xlsx")
+disease2015 <- read_xlsx("0-disease2015.xlsx")
+disease2018 <- read_xlsx("0-disease2018.xlsx")
+
+
+```
+
+
+```{r 处理data2011}
+
+dim(data2011)
+# 17714    20
+
+disease2011 <- data2011 |> 
+  select('ID','disease','disyear')
+```
+
+
+```{r }
+data2011 <- data2011[,-c(7,16,19,20)]
+
+data2011 <- na.omit(data2011)
+dim(data2011)
+# 11102  16
+
+write_xlsx(data2011, "2-data2011.xlsx")
+```
+
+
+
+```{r}
+disease2011 <- left_join(data2011, disease2011, by = 'ID')
+
+nodisease2011 <- disease2011[which(disease2011$disease == 0), ]
+#7210
+
+disease2011 <- disease2011[which(disease2011$disease == 1), ]
+
+
+disease2011 <- disease2011[which(disease2011$disyear == 2011), ]
+#141
+
+
+nodisease2011$disyear <- NA
+
+data <- rbind(disease2011, nodisease2011)
+
+
+data <- data  |> 
+  mutate(ID = sub("(.)(.)$", "\\10\\2", ID)) |> 
+  select('ID',everything())
+
+dim(data)
+# 7351   18
+
+
+write_xlsx(data, "2-disease2011.xlsx")
+
+data11 <- data
+```
+
+
+
+```{r disease2013}
+
+# 手动挪年份写到年龄的
+# 手动补上写了年份但忘写1的
+
+disease2013 <- read_xlsx("0-disease2013.xlsx")
+
+
+disease2013 <- left_join(data, disease2013,by = 'ID')
+
+
+disease2013$disage13 <- 2011-disease2013$age+disease2013$disage13
+
+disease2013$disage13 <- replace(disease2013$disage13, is.na(disease2013$disage13), 0)
+disease2013$disyear13 <- replace(disease2013$disyear13, is.na(disease2013$disyear13), 0)
+
+
+
+disease2013$disyear13 <- ifelse(disease2013$disyear13 > 0, disease2013$disyear13, 
+                       ifelse(disease2013$disage13 > 0, disease2013$disage13, NA))
+
+disease2013 <- disease2013[,-21]
+#write_xlsx(disease2013, "2-disease2013.xlsx")
+
+
+
+disease11 <- disease2013[which(disease2013$disease == 1), ]
+disease11 <- disease11[,-19:-20]
+
+nodisease2013 <- disease2013[which(disease2013$disease == 0), ]
+
+nodisease2013_1 <- nodisease2013[which(nodisease2013$disease13 == 1), ]
+
+
+nodisease2013_1 <- nodisease2013_1[which(nodisease2013_1$disyear13 > 2010), ]
+nodisease2013_1 <- nodisease2013_1[,-17:-18] |> 
+  rename(disease = disease13,
+         disyear = disyear13)
+
+nodisease2013$disease13 <- replace(nodisease2013$disease13, 
+                                 is.na(nodisease2013$disease13), 2)
+
+
+nodisease2013_0 <- nodisease2013[which(nodisease2013$disease13 == 2), ]
+
+nodisease2013_0 <- nodisease2013_0[,-17:-18] |> 
+  rename(disease = disease13,
+         disyear = disyear13)
+
+nodisease2013_0$disyear <- NA
+disease2013 <- rbind(nodisease2013_1, nodisease2013_0)
+
+data13 <- rbind(disease11, disease2013)
+data13$disease <- -(data13$disease-2)
+
+write_xlsx(data13, "2-disease2013.xlsx")
+
+
+table(data13$disease)
+```
+
+
+
+
+
+```{r disease2015}
+
+
+# 手动挪年份写到年龄的
+# 手动补上写了年份但忘写1的
+
+disease2015 <- read_xlsx("0-disease2015.xlsx")
+
+
+disease2015 <- left_join(data13, disease2015,by = 'ID')
+
+
+disease2015$disage15 <- 2011-disease2015$age+disease2015$disage15
+
+disease2015$disage15 <- replace(disease2015$disage15, is.na(disease2015$disage15), 0)
+disease2015$disyear15 <- replace(disease2015$disyear15, is.na(disease2015$disyear15), 0)
+
+
+
+disease2015$disyear15 <- ifelse(disease2015$disyear15 > 0, disease2015$disyear15, 
+                       ifelse(disease2015$disage15 > 0, disease2015$disage15, NA))
+
+disease2015 <- disease2015[,-21]
+#write_xlsx(disease2015, "2-disease2015.xlsx")
+
+
+
+disease13 <- disease2015[which(disease2015$disease == 1), ]
+disease13 <- disease13[,-19:-20]
+
+nodisease2015 <- disease2015[which(disease2015$disease == 0), ]
+
+nodisease2015_1 <- nodisease2015[which(nodisease2015$disease15 == 1), ]
+
+
+nodisease2015_1 <- nodisease2015_1[which(nodisease2015_1$disyear15 > 2012), ]
+nodisease2015_1 <- nodisease2015_1[,-17:-18] |> 
+  rename(disease = disease15,
+         disyear = disyear15)
+
+nodisease2015_1$disyear <- gsub(2016, 2015, nodisease2015_1$disyear)
+
+
+nodisease2015$disease15 <- replace(nodisease2015$disease15, 
+                                 is.na(nodisease2015$disease15), 2)
+
+
+nodisease2015_0 <- nodisease2015[which(nodisease2015$disease15 == 2), ]
+
+nodisease2015_0 <- nodisease2015_0[,-17:-18] |> 
+  rename(disease = disease15,
+         disyear = disyear15)
+
+nodisease2015_0$disyear <- NA
+disease2015 <- rbind(nodisease2015_1, nodisease2015_0)
+
+data15 <- rbind(disease13, disease2015)
+data15$disease <- -(data15$disease-2)
+
+write_xlsx(data15, "2-disease2015.xlsx")
+
+
+table(data15$disease)
+
+#   0    1 
+# 6020  688 
+
+
+dim(data15)
+
+# 6708   18
+ 
+```
+
+
+```{r disease2018}
+
+
+# 手动挪年份写到年龄的
+# 手动补上写了年份但忘写1的
+
+disease2018 <- read_xlsx("0-disease2018.xlsx")
+
+
+disease2018 <- left_join(data15, disease2018,by = 'ID')
+
+
+disease2018$disage18 <- 2011-disease2018$age+disease2018$disage18
+
+disease2018$disage18 <- replace(disease2018$disage18, is.na(disease2018$disage18), 0)
+disease2018$disyear18 <- replace(disease2018$disyear18, is.na(disease2018$disyear18), 0)
+
+
+
+disease2018$disyear18 <- ifelse(disease2018$disyear18 > 0, disease2018$disyear18, 
+                       ifelse(disease2018$disage18 > 0, disease2018$disage18, NA))
+
+disease2018 <- disease2018[,-21]
+#write_xlsx(disease2018, "2-disease2018.xlsx")
+
+
+
+disease15 <- disease2018[which(disease2018$disease == 1), ]
+disease15 <- disease15[,-19:-20]
+
+nodisease2018 <- disease2018[which(disease2018$disease == 0), ]
+
+nodisease2018_1 <- nodisease2018[which(nodisease2018$disease18 == 1), ]
+
+
+nodisease2018_1 <- nodisease2018_1[which(nodisease2018_1$disyear18 > 2014), ]
+nodisease2018_1 <- nodisease2018_1[,-17:-18] |> 
+  rename(disease = disease18,
+         disyear = disyear18)
+
+
+
+nodisease2018$disease18 <- replace(nodisease2018$disease18, 
+                                 is.na(nodisease2018$disease18), 2)
+
+
+nodisease2018_0 <- nodisease2018[which(nodisease2018$disease18 == 2), ]
+
+nodisease2018_0 <- nodisease2018_0[,-17:-18] |> 
+  rename(disease = disease18,
+         disyear = disyear18)
+
+nodisease2018_0$disyear <- NA
+disease2018 <- rbind(nodisease2018_1, nodisease2018_0)
+
+data18 <- rbind(disease15, disease2018)
+data18$disease <- -(data18$disease-2)
+
+write_xlsx(data18, "2-disease2018.xlsx")
+
+
+table(data18$disease)
+
+#   0    1 
+# 5610  891 
+
+
+dim(data18)
+
+# 6501   18
+ 
+```
+
+
+```{r alldata} 
+
+alldata <- data18
+alldata$disyear <- replace(alldata$disyear, 
+                                 is.na(alldata$disyear), 2018)
+
+
+alldata <- left_join(alldata, didian,by = 'communityID')
+
+alldata$age <- alldata$age + as.numeric(alldata$disyear) - 2011
+
+#alldata <- alldata[,-19:-20]
+write_xlsx(alldata, "3-data.xlsx")
+
+```
+
+
+
+
+```{r lag0}
+
+data_lag0 <- alldata |> 
+  mutate(m1 = paste0(disyear, '_', NAME),
+         m2 = paste0(disyear, '_', station))
+
+data_lag0 <- left_join(data_lag0, m1, by = 'm1')
+data_lag0 <- left_join(data_lag0, m2, by = 'm2')
+
+data_lag0 <- data_lag0[,-18:-22] |> 
+  select('ID','communityID','disease',everything())
+
+data_lag0 <- data_lag0 |> 
+  mutate(mid.NDVI = ifelse(data_lag0$NDVI<median(data_lag0$NDVI),'low','high'),
+         mid.AI = ifelse(data_lag0$AI<median(data_lag0$AI),'low','high'),
+         mid.RH = ifelse(data_lag0$RH<median(data_lag0$RH),'low','high'),
+         mid.VPD = ifelse(data_lag0$VPD<median(data_lag0$VPD),'low','high'),
+         mid.SH = ifelse(data_lag0$SH<median(data_lag0$SH),'low','high'),
+         mid.PRCP = ifelse(data_lag0$PRCP<median(data_lag0$PRCP),'low','high'),
+         mid.cs2.5_2d = ifelse(data_lag0$cs2.5_2d<median(data_lag0$cs2.5_2d),'low','high'),
+         mid.cs2.5_3d = ifelse(data_lag0$cs2.5_3d<median(data_lag0$cs2.5_3d),'low','high'),
+         mid.cs2.5_4d = ifelse(data_lag0$cs2.5_4d<median(data_lag0$cs2.5_4d),'low','high'),
+         mid.cs5_2d = ifelse(data_lag0$cs5_2d<median(data_lag0$cs5_2d),'low','high'),
+         mid.cs5_3d = ifelse(data_lag0$cs5_3d<median(data_lag0$cs5_3d),'low','high'),
+         mid.cs5_4d = ifelse(data_lag0$cs5_4d<median(data_lag0$cs5_4d),'low','high'),
+         mid.cs7.5_2d = ifelse(data_lag0$cs7.5_2d<median(data_lag0$cs7.5_2d),'low','high'),
+         mid.cs7.5_3d = ifelse(data_lag0$cs7.5_3d<median(data_lag0$cs7.5_3d),'low','high'),
+         mid.cs7.5_4d = ifelse(data_lag0$cs7.5_4d<median(data_lag0$cs7.5_4d),'low','high'),
+         mid.cs10_2d = ifelse(data_lag0$cs10_2d<median(data_lag0$cs10_2d),'low','high'),
+         mid.cs10_3d = ifelse(data_lag0$cs10_3d<median(data_lag0$cs10_3d),'low','high'),
+         mid.cs10_4d = ifelse(data_lag0$cs10_4d<median(data_lag0$cs10_4d),'low','high'))
+
+write_xlsx(data_lag0, "3-data_lag0.xlsx")
+```
+
+
+```{r lag1}
+
+data_lag1 <- alldata |> 
+  mutate(year = as.numeric(alldata$disyear)-1,
+         m1 = paste0(year, '_', NAME),
+         m2 = paste0(year, '_', station))
+
+data_lag1 <- left_join(data_lag1, m1, by = 'm1')
+data_lag1 <- left_join(data_lag1, m2, by = 'm2')
+
+data_lag1 <- data_lag1[,-18:-23] |> 
+  select('ID','communityID','disease',everything())
+
+data_lag1 <- data_lag1 |> 
+  mutate(mid.NDVI = ifelse(data_lag1$NDVI<median(data_lag1$NDVI),'low','high'),
+         mid.AI = ifelse(data_lag1$AI<median(data_lag1$AI),'low','high'),
+         mid.RH = ifelse(data_lag1$RH<median(data_lag1$RH),'low','high'),
+         mid.VPD = ifelse(data_lag1$VPD<median(data_lag1$VPD),'low','high'),
+         mid.SH = ifelse(data_lag1$SH<median(data_lag1$SH),'low','high'),
+         mid.PRCP = ifelse(data_lag1$PRCP<median(data_lag1$PRCP),'low','high'),
+         mid.cs2.5_2d = ifelse(data_lag1$cs2.5_2d<median(data_lag1$cs2.5_2d),'low','high'),
+         mid.cs2.5_3d = ifelse(data_lag1$cs2.5_3d<median(data_lag1$cs2.5_3d),'low','high'),
+         mid.cs2.5_4d = ifelse(data_lag1$cs2.5_4d<median(data_lag1$cs2.5_4d),'low','high'),
+         mid.cs5_2d = ifelse(data_lag1$cs5_2d<median(data_lag1$cs5_2d),'low','high'),
+         mid.cs5_3d = ifelse(data_lag1$cs5_3d<median(data_lag1$cs5_3d),'low','high'),
+         mid.cs5_4d = ifelse(data_lag1$cs5_4d<median(data_lag1$cs5_4d),'low','high'),
+         mid.cs7.5_2d = ifelse(data_lag1$cs7.5_2d<median(data_lag1$cs7.5_2d),'low','high'),
+         mid.cs7.5_3d = ifelse(data_lag1$cs7.5_3d<median(data_lag1$cs7.5_3d),'low','high'),
+         mid.cs7.5_4d = ifelse(data_lag1$cs7.5_4d<median(data_lag1$cs7.5_4d),'low','high'),
+         mid.cs10_2d = ifelse(data_lag1$cs10_2d<median(data_lag1$cs10_2d),'low','high'),
+         mid.cs10_3d = ifelse(data_lag1$cs10_3d<median(data_lag1$cs10_3d),'low','high'),
+         mid.cs10_4d = ifelse(data_lag1$cs10_4d<median(data_lag1$cs10_4d),'low','high'))
+
+write_xlsx(data_lag1, "3-data_lag1.xlsx")
+```
+
+
+```{r lag2}
+
+data_lag2 <- alldata |> 
+  mutate(year = as.numeric(alldata$disyear)-2,
+         m1 = paste0(year, '_', NAME),
+         m2 = paste0(year, '_', station))
+
+data_lag2 <- left_join(data_lag2, m1, by = 'm1')
+data_lag2 <- left_join(data_lag2, m2, by = 'm2')
+
+data_lag2 <- data_lag2[,-18:-23] |> 
+  select('ID','communityID','disease',everything())
+
+data_lag2 <- data_lag2 |> 
+  mutate(mid.NDVI = ifelse(data_lag2$NDVI<median(data_lag2$NDVI),'low','high'),
+         mid.AI = ifelse(data_lag2$AI<median(data_lag2$AI),'low','high'),
+         mid.RH = ifelse(data_lag2$RH<median(data_lag2$RH),'low','high'),
+         mid.VPD = ifelse(data_lag2$VPD<median(data_lag2$VPD),'low','high'),
+         mid.SH = ifelse(data_lag2$SH<median(data_lag2$SH),'low','high'),
+         mid.PRCP = ifelse(data_lag2$PRCP<median(data_lag2$PRCP),'low','high'),
+         mid.cs2.5_2d = ifelse(data_lag2$cs2.5_2d<median(data_lag2$cs2.5_2d),'low','high'),
+         mid.cs2.5_3d = ifelse(data_lag2$cs2.5_3d<median(data_lag2$cs2.5_3d),'low','high'),
+         mid.cs2.5_4d = ifelse(data_lag2$cs2.5_4d<median(data_lag2$cs2.5_4d),'low','high'),
+         mid.cs5_2d = ifelse(data_lag2$cs5_2d<median(data_lag2$cs5_2d),'low','high'),
+         mid.cs5_3d = ifelse(data_lag2$cs5_3d<median(data_lag2$cs5_3d),'low','high'),
+         mid.cs5_4d = ifelse(data_lag2$cs5_4d<median(data_lag2$cs5_4d),'low','high'),
+         mid.cs7.5_2d = ifelse(data_lag2$cs7.5_2d<median(data_lag2$cs7.5_2d),'low','high'),
+         mid.cs7.5_3d = ifelse(data_lag2$cs7.5_3d<median(data_lag2$cs7.5_3d),'low','high'),
+         mid.cs7.5_4d = ifelse(data_lag2$cs7.5_4d<median(data_lag2$cs7.5_4d),'low','high'),
+         mid.cs10_2d = ifelse(data_lag2$cs10_2d<median(data_lag2$cs10_2d),'low','high'),
+         mid.cs10_3d = ifelse(data_lag2$cs10_3d<median(data_lag2$cs10_3d),'low','high'),
+         mid.cs10_4d = ifelse(data_lag2$cs10_4d<median(data_lag2$cs10_4d),'low','high'))
+
+write_xlsx(data_lag2, "3-data_lag2.xlsx")
+```
+
+
+
+```{r lag3}
+
+data_lag3 <- alldata |> 
+  mutate(year = as.numeric(alldata$disyear)-3,
+         m1 = paste0(year, '_', NAME),
+         m2 = paste0(year, '_', station))
+
+data_lag3 <- left_join(data_lag3, m1, by = 'm1')
+data_lag3 <- left_join(data_lag3, m2, by = 'm2')
+
+data_lag3 <- data_lag3[,-18:-23] |> 
+  select('ID','communityID','disease',everything())
+
+data_lag3 <- data_lag3 |> 
+  mutate(mid.NDVI = ifelse(data_lag3$NDVI<median(data_lag3$NDVI),'low','high'),
+         mid.AI = ifelse(data_lag3$AI<median(data_lag3$AI),'low','high'),
+         mid.RH = ifelse(data_lag3$RH<median(data_lag3$RH),'low','high'),
+         mid.VPD = ifelse(data_lag3$VPD<median(data_lag3$VPD),'low','high'),
+         mid.SH = ifelse(data_lag3$SH<median(data_lag3$SH),'low','high'),
+         mid.PRCP = ifelse(data_lag3$PRCP<median(data_lag3$PRCP),'low','high'),
+         mid.cs2.5_2d = ifelse(data_lag3$cs2.5_2d<median(data_lag3$cs2.5_2d),'low','high'),
+         mid.cs2.5_3d = ifelse(data_lag3$cs2.5_3d<median(data_lag3$cs2.5_3d),'low','high'),
+         mid.cs2.5_4d = ifelse(data_lag3$cs2.5_4d<median(data_lag3$cs2.5_4d),'low','high'),
+         mid.cs5_2d = ifelse(data_lag3$cs5_2d<median(data_lag3$cs5_2d),'low','high'),
+         mid.cs5_3d = ifelse(data_lag3$cs5_3d<median(data_lag3$cs5_3d),'low','high'),
+         mid.cs5_4d = ifelse(data_lag3$cs5_4d<median(data_lag3$cs5_4d),'low','high'),
+         mid.cs7.5_2d = ifelse(data_lag3$cs7.5_2d<median(data_lag3$cs7.5_2d),'low','high'),
+         mid.cs7.5_3d = ifelse(data_lag3$cs7.5_3d<median(data_lag3$cs7.5_3d),'low','high'),
+         mid.cs7.5_4d = ifelse(data_lag3$cs7.5_4d<median(data_lag3$cs7.5_4d),'low','high'),
+         mid.cs10_2d = ifelse(data_lag3$cs10_2d<median(data_lag3$cs10_2d),'low','high'),
+         mid.cs10_3d = ifelse(data_lag3$cs10_3d<median(data_lag3$cs10_3d),'low','high'),
+         mid.cs10_4d = ifelse(data_lag3$cs10_4d<median(data_lag3$cs10_4d),'low','high'))
+
+write_xlsx(data_lag3, "3-data_lag3.xlsx")
+```
+
+
+
+
+
+
+
+
+```{r}
+library(tableone)
+cliOut <- CreateTableOne(data = alldata[,3:18], strata = c("disease"))
+cliOut <- print(cliOut, showAllLevels = TRUE)
+
+```
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
